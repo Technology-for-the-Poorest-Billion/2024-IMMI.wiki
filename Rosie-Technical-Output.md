@@ -1,2 +1,19 @@
 # Introduction
-Menstrual cycle health education is not an accessible resource for all women around the globe. The issue of low awareness and accessibility to menstrual health education means there is urgent need to develop a tool to educate and provide assistance with menstrual cycle health. We proposed to develop an informative period tracker website which is accessible to all and reliable with cycle predictions. The app also aimed to achieve the goal of prioritising data security and privacy unlike certain other period tracker apps. However, Barry and Charles too lead on that side of the app, along with prediction algorithm and main framework. I mainly focussed on working on the educational aspect of the website as well as the accessibility and user customisation side of the website. This addresses the sustainable goal of Good Health and Well-Being and Gender Equality. 
+Menstrual cycle health education is not an accessible resource for all women around the globe. The issue of low awareness and accessibility to menstrual health education means there is urgent need to develop a tool to educate and provide assistance with menstrual cycle health. We proposed to develop an informative period tracker website which is accessible to all and reliable with cycle predictions. The app also aimed to achieve the goal of prioritising data security and privacy unlike certain other period tracker apps. Barry and Charles took lead on that side of the app, along with prediction algorithm and main framework. I mainly focussed on working on the educational aspect of the website as well as the accessibility and user customisation side of the website. This addresses the sustainable goal of Good Health and Well-Being and Gender Equality. 
+
+# Educational Output
+The Educational Output is displayed on the Information Page on the IMMI Period Tracker Website. This is split into 4 sections; the 4 Stages of the Menstrual Cycle section, the Common Symptoms and Tips section, the About IMMI section and the Frequently Asked Questions section. These sections are used as a teaching tool for young women who maybe don't have access to educational resources. This can help provide a sense of community which reduces feelings of isolation related to menstrual health. It can help the user find a sense of empowerment by demystifying the menstrual cycle and promoting open discussions about your period. It also helps the user gain a better understanding of their menstrual cycle, helping them recognise symptoms throughout the different phases and reducing anxiety related to unexpected periods.
+
+## Description of Code
+All the bits of text that is displayed on any of the pages is stored under
+
+## Resources
+Most of the information about the 4 Stages of the Menstrual Cycle, the Frequently Asked Questions and the About IMMI Section was found here: https://docs.google.com/document/d/1amqTM0QuJ3CSGO3svtoG-K0Dc8xqNDrBFRcqgRiGOFo/edit
+Information found for the Common Symptoms and Tips section was found here:
+https://www.healthline.com/health/womens-health/period-signs#typical-menstrual-symptoms
+
+
+# Accessibility Output
+
+
+# Other Useful Information
