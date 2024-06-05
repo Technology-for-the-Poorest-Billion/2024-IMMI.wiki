@@ -2,7 +2,8 @@
   Technical Output
 </h1>
 
-Throughout the project, I mainly focused on implementing the **cycle prediction algorithm**, **creating a diary page** for users to record their states, and **producing a simple data page** for user input visualization. All of these required collaborations with Barry (bg432) on data access and storage, as well as the parent company to acquire the preliminary version of the code. After completion of the backend tasks, I was also involved in user interface design to perfect our deliverables. <br />
+Throughout the project, I mainly focused on implementing the **cycle prediction algorithm**, **creating a diary page** for users to record their states, and **producing a simple data page** for user input visualization. After completion of the backend tasks, I was also involved in user interface design to perfect our deliverables. <br />
+*Barry (bg432) supplied me with the data access and storage methods, and we collaborated on the logic of the "recordEntry" function used on the home page.*
 <br />
 
 <h2 align="center">
@@ -67,7 +68,6 @@ To rectify these logic errors, I used pop-up dialog boxes to provide users with 
 </p>
 
 I created a checkEntry method within the class that sets the state for the [home page](https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/blob/main/web_app/lib/home_page.dart), where the "record" button is located. This method is called whenever the button is pressed. <br />
-*This method is a collaborative effort between me and Barry (bg432), he helped immensely in figuring out the logic and provided me with functions that read, save, and update data.*
 
 ```dart
 void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
@@ -387,9 +387,169 @@ class _DiaryPageState extends State<DiaryPage> {
 <br />
 
 <h2 align="center">
-  Data Storage
+  Data Page
 </h2>
 
-```dart
+The [data page](https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/blob/main/web_app/lib/data_page.dart) is used for visualizing all the data used for prediction in a table format. It also consists of 2 buttons: clear all and refresh. "Clear All" creates a clean sweep of the recorded data, essentially resetting the entire app to its original state.
 
+<p align="center">
+  <img width="500" alt="data_page" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/98086762/6a8b9938-adc6-46d1-8ee4-5b77be534889">
+</p>
+
+Similar to defining a variable for a diary entry, we define the "TableCycleData" variable for each row of data to be shown in our table.
+
+```dart
+class TableCycleData {
+  String entryDate, cycleStartDate, cycleLength;
+
+  TableCycleData({
+    required this.entryDate,
+    required this.cycleStartDate,
+    required this.cycleLength
+  });
+}
+```
+
+We could then pass this variable into a custom table with 3 columns "Entry Date", "Cycle Start Date", and "Cycle Length". Each then correspond to an attribute of our custom variable.
+
+```dart
+class DataClass extends StatelessWidget {
+  final List<TableCycleData> dataList;
+  ...
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      // Using a Scroll to Prevent Overflow
+      scrollDirection: Axis.vertical,
+      // using FittedBox for fitting the complete table on screen horizontally.
+      child: FittedBox(
+        child: DataTable(
+        ...
+        // Data Columns Required
+        columns: const [
+          DataColumn(
+            label: Text(
+            "Entry Date",
+            ...
+          )),
+          DataColumn(
+            label: Text(
+            "Cycle Start Date",
+            ...
+          )),
+          DataColumn(
+            label: Text(
+            "Cycle Length",
+            ...
+          )),
+        ],
+        // Main logic and code for getting data and showing it in table rows.
+        rows: dataList.map(
+          // Mapping each rows with datalist data
+          (data) => DataRow(
+            cells: [
+              DataCell(
+                Text(
+                  data.entryDate,
+                  ...
+              )),
+              DataCell(Text(
+                data.cycleStartDate,
+                ...
+              )),
+              DataCell(
+                Text(
+                  data.cycleLength,
+                  ...
+              )),
+            ]
+          )
+        )
+      ...
+    )));
+  }
+}
+```
+
+We build the table in the same way as diary entries using "FutureBuilding" within the "DataPage" stateful widget, all recorded cycle data will be displayed from earlier to later entries from top to bottom. The "SingleChildScrollView" method in "DataClass" shown above already guarantees that data will not overflow in the bottom of the page.
+
+```dart
+class _DataPageState extends State<DataPage> {
+
+  ...
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        ...
+        actions: [
+          // Button that Clears All Data
+          TextButton(
+            onPressed: () {
+              // Ask the User to Confirm Delete
+              showDialog(context: context, builder: (context) => AlertDialog(
+                content: const Text('Clear all data?'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      // Close Window
+                      Navigator.pop(context);
+                    },
+                    child: const Text('No')
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      ...
+                      // Close Window and Delete
+                      CycleDataUtils.deleteAllEntry();
+                      ...
+                      );
+                    },
+                    child: const Text('Yes')
+                  )
+                ],
+              ));
+            }, 
+            child: Text('Clear All', style: TextStyle(fontSize: 16.0, color: Colors.black)),
+          ),
+          // Refresh Button
+          IconButton(
+            onPressed: () {
+              setState(() {});
+            },
+            icon: const Icon(Icons.refresh))
+        ],
+      ),
+      // COnstructing the Table
+      body: Container(
+        child:Column(
+          children: [
+            SizedBox(height: 15),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center, //Center Column contents vertically,
+              crossAxisAlignment: CrossAxisAlignment.center, //Center Column contents horizontally,
+              children: [
+                FutureBuilder<List<TableCycleData>>(
+                  future: CycleDataUtils.getAllCycleData(),  // Retrieve Cycle Data
+                  builder: (BuildContext context, AsyncSnapshot<List<TableCycleData>> snapshot) {
+                    if (data does not exist) => show "Empty"
+                    else {
+                      // return data if it exists
+                      return Container(
+                          ...
+                          // Call our Table
+                          child: DataClass(dataList: snapshot.data as List<TableCycleData>));
+                    }
+                  }
+                )
+              ]
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
 ```
