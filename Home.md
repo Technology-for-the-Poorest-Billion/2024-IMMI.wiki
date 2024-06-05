@@ -8,4 +8,4 @@ Contributions are divided into 3 pages completed by each of us respectively. Eac
 4. Info - Rosie
 5. Settings - Rosie, Barry
 
-The details are elaborated in the 3 wiki pages, go check it out!
+The details are elaborated in the 3 wiki pages, and most of our efforts are mixed, go check it out!
