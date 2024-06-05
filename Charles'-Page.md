@@ -86,57 +86,54 @@ void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
     // Show a dialog to confirm the change of the start date
     final overrideStartDate = await repetitionDialog(pastCycleStartDates.last, CycleDataUtils.dateToString(cycleStartDate));
       
-    if (no actions are performed on the dialog box) => nothing;
+  if (no actions are performed on the dialog box) => nothing;
 
-    if (the user chose to replace the last entry) {
-        // Delete the Last Entry
-        await CycleDataUtils.deleteLastEntry();
-        pastCycleLengths.removeLast();
-        pastCycleStartDates.removeLast();
-        pastEntryDates.removeLast();
-      }
-    // the user decided to keep the last entry
-    else => nothing;
-    
-    // Now Check for Preceding Error (this error can only be triggered when past data exists)
-    if(past data exists) {
-      // Initialize Error Counter to Prevent Infinite Loop
-      int precedingCounter = 0;
-      // Check Whether Input Date is Valid (e.g. June 31 does not exist)
-      bool invalidDate = false;
-      while(the entered start date precedes the previous start date or when the date entered is invalid) {
-        if (error counter reached maximum) => reject this input;
-        final correctedStartDate = await precedingDialog(pastCycleStartDates.last, CycleDataUtils.dateToString(cycleStartDate));
-        if (correctedStartDate == null || correctedStartDate.isEmpty) return;
-
-        invalidDate = DateTime.tryParse(correctedStartDate) == null;
-        if(invalidDate == true){
-          precedingCounter ++;
-          continue;
-        }
-        cycleStartDate = CycleDataUtils.stringToDate(correctedStartDate);
-        precedingCounter ++;
-      }
-    }
-
-    // Update data 
-    CycleDataUtils.updateCycleData(cycleStartDate, pastCycleStartDates, pastEntryDates);
-
-    cycleData = await CycleDataUtils.loadData();
-    pastCycleLengths = cycleData.cycleLengths;
-
-    //predict new cycle length based on past cycle lengths
-    int predLength = predictor.predictLength(pastCycleLengths);
-
-    // Create new entry string
-    String newEntry = '$predLength ${CycleDataUtils.dateToString(cycleStartDate)}';
-
-    // Save the new data to Hive
-    await CycleDataUtils.writeCycleData(entryKey, newEntry);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Date recorded successfully!'))
-    );
+  if (the user chose to replace the last entry) {
+    // Delete the Last Entry
+    await CycleDataUtils.deleteLastEntry();
+    pastCycleLengths.removeLast();
+    pastCycleStartDates.removeLast();
+    pastEntryDates.removeLast();
   }
+  // the user decided to keep the last entry
+  else => nothing;
+    
+  // Now Check for Preceding Error (this error can only be triggered when past data exists)
+  if(past data exists) {
+    // Initialize Error Counter to Prevent Infinite Loop
+    int precedingCounter = 0;
+    // Check Whether Input Date is Valid (e.g. June 31 does not exist)
+    bool invalidDate = false;
+    while(the entered start date precedes the previous start date or when the date entered is invalid) {
+      if (error counter reached maximum) => reject this input;
+      final correctedStartDate = await precedingDialog(pastCycleStartDates.last, CycleDataUtils.dateToString(cycleStartDate));
+      if (no actions are performed on the dialog box) => nothing;
+
+      invalidDate = attempt to convert date to DateTime type;
+      if(date is invalid){
+        increment precedingCounter;
+        go to the next iteration;
+      }
+      cycleStartDate = date from the dialog box;
+      increment precedingCounter (error counter);
+    }
+  }
+
+  // Update Data 
+  CycleDataUtils.updateCycleData(cycleStartDate, pastCycleStartDates, pastEntryDates);
+  cycleData = await CycleDataUtils.loadData();
+  pastCycleLengths = cycleData.cycleLengths;
+
+  //Predict New Cycle Length
+  int predLength = predictor.predictLength(pastCycleLengths);
+
+  // Save the New Data
+  await CycleDataUtils.writeCycleData(entryKey, newEntry);
+  // Prompt User that Recording is Successful
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Date recorded successfully!'))
+  );
+}
 ```
 <br />
 
