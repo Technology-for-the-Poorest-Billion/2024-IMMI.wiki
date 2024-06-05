@@ -2,7 +2,7 @@
   Technical Output
 </h1>
 
-Throughout the project, I mainly focused on implementing the **cycle prediction algorithm**, **creating a diary page** for users to record their states, and **producing a simple data page** for user input visualization. After completion of the backend tasks, I was also involved in user interface design to perfect our deliverables. <br />
+Throughout the project, I mainly focused on implementing the **cycle prediction algorithm**, **creating a diary page** for users to record their states, and **producing a simple data page** for user input visualization. After completion of the backend tasks, I was also involved in user interface design to perfect our deliverables. Looking back, most of our main objectives were fulfilled and I have tried my best to consider different modes of user behavior. Although not all expectations were reached, this process of building an app from scratch was very informative. <br />
 *Barry (bg432) supplied me with the data access and storage methods, and we collaborated on the logic of the "recordEntry" function used on the home page.*
 <br />
 
