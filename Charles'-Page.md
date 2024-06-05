@@ -140,9 +140,9 @@ void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
 ```
 <br />
 
-<h3 align="center">
+<h2 align="center">
   Personal Diary
-</h3>
+</h2>
 
 ```dart
 class Note {
