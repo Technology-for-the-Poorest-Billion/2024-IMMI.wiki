@@ -54,19 +54,20 @@ class CyclePredictor {
   }
 }
 ```
-As explained above, predictions are only made when the user entry is valid, this requires checking using the code below. This is why it is important to think from the user's perspective, and I have managed to develop this skill through this process. We observed that there are 2 main types of logic errors: repetition and preceding error.
+As explained above, predictions are only made when the user entry is valid, this requires checking using the code below. This is why it is important to think from the user's perspective, and I managed to develop this skill through this process. We observed that there are 2 main types of logic errors: repetition and preceding error.
 
 1. Repetition error: more than 1 records are made on the same day, this could be the result of an accident or an attempt to replace the last erroneous input.
 2. Preceding error: the recorded cycle_start_date precedes the previous cycle_start_date, this could be caused by negligence during input.
 
-To rectify these logic errors, I decided to use pop-up dialog boxes to provide users with options: selection/cancel/persist. The boxes are shown in the images below:
+To rectify these logic errors, I used pop-up dialog boxes to provide users with options: selection/cancel/persist. The boxes are shown in the images below:
 
 <p align="center">
   <img width="350" alt="repbox" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/98086762/49c455dc-1aa1-41c9-b11e-885f0c5ab22c">
   <img width="340" alt="prebox" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/98086762/be4c24a5-2dab-4f32-a582-efeeeff7d8e1" hspace=30>
 </p>
 
-I created a checkEntry method within the class that sets the state for the home page, where the "record" button is located. This method is called whenever the button is pressed. Note that this method is a collaborative effort between me and Barry (bg432), he helped immensely in figuring out the logic and provided me with functions that read, save, and update data.
+I created a checkEntry method within the class that sets the state for the [home page](https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/blob/main/web_app/lib/home_page.dart), where the "record" button is located. This method is called whenever the button is pressed. <br />
+*This method is a collaborative effort between me and Barry (bg432), he helped immensely in figuring out the logic and provided me with functions that read, save, and update data.*
 
 ```dart
 void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
@@ -141,6 +142,15 @@ void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
   Personal Diary
 </h2>
 
+Our [diary page](https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/blob/main/web_app/lib/new_diary_page.dart) is intended to give our users a chance to make this app personal. This task is split into the diary main screen for displaying existing diaries and an add diary page. From left to right, the images below depict the diary display template, the diary main page, and the add diary page.
+
+<p align="left">
+  <img width="400" alt="itemnote" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/98086762/b4a0a064-ba5c-4345-b9d7-9be6ba5146b9">
+  <img width="650" alt="diary" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/98086762/78483cf6-05d8-41b5-b227-7862cfa02324" haspace=20>
+</p>
+
+We can observe that there are 3 items that need to be included in each entry: title, main content, and the date of the diary. The date is vital not only for display but also used as the key when each entry is stored in IndexDB like recorded cycle dates. To begin with, we need to define a format for storing a diary variable. 
+
 ```dart
 class Note {
   String title, description;
@@ -158,6 +168,218 @@ class Note {
       'description': description,
       'notedate': notedate.toString()
     };
+  }
+}
+```
+
+After defining the variable, we build a template "ItemNote" for displaying each diary entry. The template consists of the date, title, and part of the main content. Since each entry should be allowed to be modified, I used "GestureDetector()" such that each entry opens "onTap". The "DateFormat" package is used to convert the retrieved entry date to a pleasing viewing format. We also used "TextOverflow.ellipsis" to convert any text that exceeds the display region to ellipses.
+
+```dart
+class ItemNote extends StatelessWidget {
+  final Note note;
+  const ItemNote({super.key, required this.note});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // Detecting User Tap to View/Modify Diary Entry
+      onTap: () {
+        // Open Entry Page
+        Navigator.push(context, MaterialPageRoute(builder: (_) => AddNoteScreen(note: note)));
+      },
+      // Template for Diary
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical:5),
+              decoration: BoxDecoration(
+                // the shape that encapsulates the date
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    // Month of Entry Date
+                    DateFormat(DateFormat.ABBR_MONTH).format(note.notedate),
+                    ...
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    // Day of Entry Date
+                    DateFormat(DateFormat.DAY).format(note.notedate),
+                    ...
+                  )),
+                  const SizedBox(height: 3),
+                  Text(
+                    // Year of Entry Date
+                    note.notedate.year.toString(),
+                    ...
+                  )
+                ],
+              ),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    // Title of Entry
+                    note.title,
+                    ...
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    // Content of Entry
+                    note.description,
+                    ...
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+Now that the template is constructed, the next step is to add a page that is used to create diary entries. We define this class as "AddNoteScreen". This screen consists of 2 buttons (delete entry and save) and 2 text fields (title and description). The delete icon only appears if this is a new entry, "onPressed", the user is prompted whether they are certain to delete this entry. The controllers used in this class are used to acquire and load the user input in the title and description/content text fields.
+
+```dart
+class _AddNoteScreenState extends State<AddNoteScreen> {
+  // Initializing Text Controllers
+  final _title = TextEditingController();
+  final _description = TextEditingController();
+
+  ...
+
+  // Building the Structure of the Screen
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Diary Entry'),
+        actions: [
+          if this is not a new note, display delete button: IconButton(
+            onPressed: () {
+              // Double Check when Deleting an Entry
+              showDialog(context: context, builder: (context) => AlertDialog(
+                content: const Text('Delete this diary?'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('No')
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      // Close Screen and Delete Data
+                      ...
+                      _deleteNote();
+                      ...
+                    },
+                    child: const Text('Yes')
+                  )
+                ],
+              ));
+            }, 
+            icon: const Icon(Icons.delete_outline),
+          ): const SizedBox(),
+          // Button for Saving Entry
+          IconButton(
+            onPressed: () {
+              widget.note == null?_addNote(): _updateNote();
+              // Navigator.of(context).pop();
+            }, 
+            icon: const Icon(Icons.done),
+            )
+        ],
+        ...
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          children: [
+            // Title TextField
+            TextField(
+              controller: _title,
+              ...
+            ),
+            const SizedBox(height: 15),
+            Expanded(
+              // Description/Content TextField
+              child: TextField(
+                controller: _description,
+                ...
+                ),
+                ...
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+```
+
+Lastly, we bring together the template and the screen for adding diary. The diary main screen uses "FutureBuilder" to load any existing diaries and display them on the screen using the "ItemNote" template. We also add a scroll controller such that if the number of entries overflow in the screen, they can be viewed via scrolling. The "addNoteScreen" is triggered by the + icon if the user wants to create a new entry or by clicking on existing entries if they want to modify it ("GestureDectector explained above").
+
+```dart
+class _DiaryPageState extends State<DiaryPage> {
+  // Initializing the Scroll Controller
+  ScrollController diaryScrollController = ScrollController();
+
+  ...
+
+  // Structure of the Diary Main Screen
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        ...
+        actions: [
+          // Refresh Button
+          IconButton(
+            onPressed: () {
+              setState(() {});
+            },
+            icon: const Icon(Icons.refresh))
+        ],
+      ),
+      body: FutureBuilder(
+        future: DiaryDataUtils.getAllNotes(),  // Method for Getting Data
+        builder: (context, snapshot) {
+          if (retrieved data) {
+            if (retrieved data is none) => show "Empty" on screen
+            // Otherwise if retrieved data is not none
+            return ListView(
+              controller: diaryScrollController,
+              ...
+              children: [
+                // Construct a Template for Each Diary Stored
+                for(var note in snapshot.data!)
+                  ItemNote(note: note)
+              ],
+            );
+          }
+          ...
+        },
+      ),
+      // + Icon for Creating a New DIary
+      floatingActionButton: FloatingActionButton(
+        ...
+        child: const Icon(Icons.add),
+        onPressed: () {
+          // Opens the addNoteScreen
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const AddNoteScreen()));
+        }
+      ),
+    );
   }
 }
 ```
