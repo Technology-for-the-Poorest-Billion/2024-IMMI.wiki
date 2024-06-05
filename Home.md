@@ -1,3 +1,11 @@
 Welcome to the 2024-IMMI wiki!
 
-There are 3 pages done by each of us on the project. Each Page describes what we contributed individually to the project. We have also written about each of the code we have written to help with the handover process
+Contributions are divided into 3 pages completed by each of us respectively. Each Page describes what we contributed individually to the project and explains the logic and reasoning behind the implementation to help with the handover process. Our cycle tracker has 5 pages, if the contributions were to be categories using said pages:
+
+1. Data - Charles
+2. Diary - Charles, Barry
+3. Home - Barry, Charles
+4. Info - Rosie
+5. Settings - Rosie, Barry
+
+The details are elaborated in the 3 wiki pages, go check it out!
