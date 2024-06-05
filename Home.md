@@ -8,7 +8,7 @@ Contributions are divided into 3 pages completed by each of us respectively. Eac
 4. Info - Rosie
 5. Settings - Rosie, Barry
 
-The details are elaborated in the 3 wiki pages, and most of our efforts are mixed, go check it out! If one wants to reproduce our results, please follow the steps below: <br />
+The details are elaborated in the 3 wiki pages, go check it out! If one wants to reproduce our results, please follow the steps below: <br />
 
 1. Follow the official documentation to install [flutter](https://docs.flutter.dev/get-started/install/windows), remember to select "Web" as the app type.
 
