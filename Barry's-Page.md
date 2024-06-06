@@ -21,44 +21,44 @@ The framework was developed from scratch with the help of GPT. Inspired by the r
 To create a navigation bar at the bottom, we included the following code in our `main.dart` file:
 ```dart
 List<Widget> _widgetOptions = <Widget>[
-      DataPage(),
-      DiaryPage(),
-      HomePage(),
-      InfoPage(),
-      SettingPage(onLocaleChange: _setLocale),
-    ];
+  DataPage(),
+  DiaryPage(),
+  HomePage(),
+  InfoPage(),
+  SettingPage(onLocaleChange: _setLocale),
+];
 ```
 and 
 ```dart
 bottomNavigationBar: BottomNavigationBar(
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(Icons.analytics),
-              label: 'Data',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.book),
-              label: 'Diary',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.info),
-              label: 'Info',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Setting',
-            ),
-          ],
-          currentIndex: _selectedIndex,
-          selectedItemColor: Colors.pink,
-          unselectedItemColor: Colors.grey,
-          onTap: _onItemTapped,
-          type: BottomNavigationBarType.fixed,
-        ),
+  items: const <BottomNavigationBarItem>[
+    BottomNavigationBarItem(
+      icon: Icon(Icons.analytics),
+      label: 'Data',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.book),
+      label: 'Diary',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.info),
+      label: 'Info',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.settings),
+      label: 'Setting',
+    ),
+  ],
+  currentIndex: _selectedIndex,
+  selectedItemColor: Colors.pink,
+  unselectedItemColor: Colors.grey,
+  onTap: _onItemTapped,
+  type: BottomNavigationBarType.fixed,
+),
 ```
 After establishing the basic framework, each team member could work on their tasks and subpages interdependently.
 
