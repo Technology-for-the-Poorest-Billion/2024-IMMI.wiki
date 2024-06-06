@@ -10,7 +10,7 @@ The code for the educational section is split over three files:
 2. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/assets/translations/en.json.
 3. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/assets/translations/es.json.
 
-All the English text that is displayed on the information page is stored under en.json. All the Spanish text that is displayed on the information page is stored under es.json. This page is called to quite a lot on the information page. For the information Page, the file info_page.dart has all information needed to display the educational output. The sections can be split up into 5 classes: 
+All the English text that is displayed on the information page is stored under en.json. All the Spanish text that is displayed on the information page is stored under es.json. All boxes of text is stored in both these files. For the information Page, the file info_page.dart has all information needed to display the educational output. The sections can be split up into 5 classes: 
 - TitleSection() class is used to introduce the information page and describe briefly the menstrual cycle,
 - StageCard() presenting the 4 stages of the menstrual cycle,
 - AdditionalSection() displaying the Common Symptoms section,
@@ -149,7 +149,13 @@ https://medium.com/flutterfly-tech/flutter-listview-gridview-ce7177812b1d
 The accessibility output is seen in the settings page where you are able to change the language of the website. For now, there's only English and Spanish available in settings, but it would be very easy to add other languages to the website. This is useful because it means that this website can be used anywhere and will be accessible to all.
 
 ## Description of Code
-As mentioned earlier, there are two pages for all the text files, which are stored in the folder web_app/assets/translations. There's the en.json file with all the english translations, and es.json file with all the Spanish translations. Both have the exact same text information defined under the same name but are in two different languages. To add another language, you would have to add another file, name it after the language and translate all of the text into that language. You would have to add file as one of the options in the setting_page.dart (found in the lib folder) by adding it to the SettingsPageState() class as a drop down menu choice, like the other two. You would also have to add it to the AppLocalizationsDelegate() class, like the other two in app_localizations.dart file found in the lib folder. The app_localizations.dart file takes care of using the text in each selected json file when you've selected the language in settings. This is why all the text() sections throughout every file has an AppLocalizations function where the text file will run through the app_localizations.dart file and will output the language selected, as shown in an example below.
+The language setting is split over 4 files:
+1. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/lib/app_localizations.dart.
+2. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/assets/translations/en.json.
+3. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/assets/translations/es.json.
+4. https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/web_app/lib/setting_page.dart.
+
+As mentioned earlier, there are two pages for all the text files, en.json and es.json. The en.json file has all the english translations, and the es.json file has all the Spanish translations. Both have the exact same text information defined under the same definition name but are in two different languages. To add another language, you would have to add another json file, name it after the language and translate all of the text into that language. You would then have to add the file as one of the options in the setting_page.dart by adding it to the SettingsPageState() class as a drop down menu choice, like the other two. You would also have to add it to the AppLocalizationsDelegate() class, like the other two in app_localizations.dart file. The app_localizations.dart file basically picks which json file to use by linking it to the language selected in settings. This is why all the text() sections throughout every file has an AppLocalizations function where the text file will run through the app_localizations.dart file and will output the language selected, as shown in an example below.
 ```Dart
 Text(
             AppLocalizations.of(context)!.translate(infotitle) ?? infotitle,
