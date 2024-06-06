@@ -270,3 +270,44 @@ void refreshData() {
   });
 }
 ```
+
+### Dark Mode
+
+A Dark mode toggle is added to the setting page. 
+
+<img width="194" alt="Figure_3" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/889d45ae-de29-47e3-ad5d-a9f6a4edf6b2">
+
+To enable dark mode for the entire application, we have a separate `theme_provider.dart` and initialize it in `main.dart`:
+
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(ThemeData.light()),
+      child: PeriodTrackerApp(),
+    ),
+  );
+}
+```
+
+For example, this is how dark mode theme is implemented on the home page:
+```dart
+// Adjust colors dynamically based on theme
+var isDarkMode = Theme.of(context).brightness == Brightness.dark;
+var textColor = isDarkMode ? Colors.white : Colors.black;
+```
+
+The colors for light/dark mode can be selected by the application developer.
+
+## Backend Development
+
+### Local Data Storage
+
+#### Cycle Data Storage
+
+#### Diary Data Storage
+
+## GPT Prompting
+
+## Technical Things to Note
