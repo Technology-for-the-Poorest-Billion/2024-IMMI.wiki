@@ -476,7 +476,7 @@ Similarly, the diary is also stored in a key-value format. The key is the entry 
 
 <img width="1798" alt="Figure_5" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/fb6cc1b8-56bc-4f71-8848-fec8ddcbe405">
 
-A `DiaryDataUtils` class is created to handle diary data. Zi Cai and I both worked on this class. Here is the code:
+A `DiaryDataUtils` class is created to handle diary data. Zi Cai and I both worked on the code for this class. Below is the code:
 ```dart
 class DiaryDataUtils {
   // Access the diary data stored in a separate Hive box.
@@ -558,7 +558,7 @@ GPT-4 assisted in building the framework and the local data storage. There are t
 
 1. **Chain of Thought Prompting**: Include 'think step by step' in the prompt. This approach makes it easier to understand and improve the performance.
 2. **Specified Output Format**: Specifying the output format reduces the use of tokens and ensures the code generated is within the limit.
-3. **Developer Knowledge**: The developer needs to have knowledge of the coding language, as some errors need to be identified and corrected by the developer. The GPT might not see the mistake it made even after a number of trials.
+3. **Developer Knowledge**: The developer needs to have knowledge of the coding language, as some errors need to be identified and corrected by the developer. The GPT might not see the mistake it made even after several trials.
 
 An example of the prompt and output is as below:
 
