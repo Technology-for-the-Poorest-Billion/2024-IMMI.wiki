@@ -64,17 +64,21 @@ After establishing the basic framework, each team member could work on their tas
 
 ### HomePage
 
-The Home Page is the main user interface of our web-based application. On the homepage, a three-month calendar is shown in the middle that can visualize the previous cycle data and future predictions. An example is shown in the figure below. [insert the figure]
+The Home Page is the main user interface of our web-based application. On the homepage, a three-month calendar is shown in the middle that can visualize the previous cycle data and future predictions. An example is shown in the figure below. 
+
+<img width="1797" alt="FIgure_1" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/2484b149-bf55-4fd1-aaef-6ebbf8fb190c">
 
 #### Guide for Use
 
 Above the calendar, there is an input block where the user can enter the current day of the cycle, with the corresponding cycle start date shown at the top. A reset button on the left allows the user to reset the current day of the cycle back to today. The record button on the right is for recording the data.
 
-At the top bar, there are two icons representing refresh and jump to today. Once the data has been changed by either input or removal, the user must click the refresh button to visualize the changes on the calendar. This functionality could be automated in future updates.
+At the top bar, there are two icons representing refresh and jump to today. Once either input or removal has changed the data, the user must click the refresh button to visualize the changes on the calendar. This functionality could be automated in future updates.
 
 #### Calendar
 
-As mentioned above, the calendar spans three months. Here is an example of how it looks with previous cycle data and predictions. [Insert a figure]
+As mentioned above, the calendar spans three months. Here is an example of how it looks with previous cycle data and predictions. 
+
+<img width="1798" alt="Figure_2" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/1d5daba4-6fd6-493d-a2e3-8dc976171c96">
 
 The green dots represent previous cycle start dates, with days 8 to 18 as the fertile window shaded in yellow. The blue dot indicates today. The purple dot marks the next predicted cycle start date, and the red dots denote the predicted fertile window.
 
@@ -233,6 +237,9 @@ The logic behind this function is straightforward and involves the following ste
 Details on Steps 2 and 4:
 
 Step 2: If there is a repeating error, the last repeated entry will be removed from the database.
+
+<br />
+
 Step 4: Updating the previous cycle length based on the current entry is necessary as the initial predictions may be inaccurate. The updated last cycle length is the difference between the new cycle start date and the previous cycle start date. Here is the code for the updateCycleData function in utils.dart:
 ```dart
 // Update cycle data with new entry calculations.
