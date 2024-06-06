@@ -80,81 +80,40 @@ The green dots represent previous cycle start dates, with days 8 to 18 as the fe
 
 Here are the codes to achieve some key functions.
 
-Three calendar view:
+Three calendar views:
 ```dart
 child: Row(
-              children: [
-                buildCalendarWithLabel(DateTime(_focusedDay.year, _focusedDay.month - 1, 1), textColor, calendarBackgroundColor[0]),
-                buildCalendarWithLabel(_focusedDay, textColor, calendarBackgroundColor[1]),
-                buildCalendarWithLabel(DateTime(_focusedDay.year, _focusedDay.month + 1, 1), textColor, calendarBackgroundColor[2]),
-              ],
-            ),
+  children: [
+    buildCalendarWithLabel(DateTime(_focusedDay.year, _focusedDay.month - 1, 1), textColor, calendarBackgroundColor[0]),
+    buildCalendarWithLabel(_focusedDay, textColor, calendarBackgroundColor[1]),
+    buildCalendarWithLabel(DateTime(_focusedDay.year, _focusedDay.month + 1, 1), textColor, calendarBackgroundColor[2]),
+  ],
+),
 ```
 Colour selection:
 ```dart
 var todayColor = isDarkMode ? Color(0xFF82B1FF) : Colors.blue[200];
-    var selectedColor = isDarkMode ? Color(0xFF424242) : Colors.blue;
-    var cycleColor = isDarkMode ? Color(0xFF69F0AE) : Colors.green;
-    var previousFertileColor = isDarkMode ? Color(0xFFFFAB91) : Colors.orange[200]; // Color for previous cycles' fertile window
-    var predictionColor = isDarkMode ? Color(0xFFB39DDB) : Colors.deepPurple[200]; // Prediction color
-    var fertileColor = isDarkMode ? Color(0xFFFF5252) : Colors.red;
+var selectedColor = isDarkMode ? Color(0xFF424242) : Colors.blue;
+var cycleColor = isDarkMode ? Color(0xFF69F0AE) : Colors.green;
+var previousFertileColor = isDarkMode ? Color(0xFFFFAB91) : Colors.orange[200]; // Color for previous cycles' fertile window
+var predictionColor = isDarkMode ? Color(0xFFB39DDB) : Colors.deepPurple[200]; // Prediction color
+var fertileColor = isDarkMode ? Color(0xFFFF5252) : Colors.red;
 ```
 Example of markers:
 ```dart
-markerBuilder: (context, day, events) {
-                      List<Widget> markers = [];
-
-                      // Check for cycle start dates and mark them
-                      if (hasData && snapshot.data!.startDates.contains(DateFormat('yyyy-MM-dd').format(day))) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: cycleColor,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.all(5),
-                          child: Text(
-                          day.day.toString(),
-                          style: TextStyle(color: Colors.white),
-                          ),
-                        );
-                      }
-
-                      // Mark previous cycles' fertile windows
-                      for (int i = 0; i < fertileStarts.length; i++) {
-                        if (day.isAfter(fertileStarts[i]) && day.isBefore(fertileEnds[i])) {
-                            return Container(
-                            decoration: BoxDecoration(
-                              color: previousFertileColor,
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.all(5),
-                            child: Text(
-                            day.day.toString(),
-                            style: TextStyle(color: Colors.white),
-                            ),
-                          );
-                        }
-                      }
-
-                      // Mark predicted fertile period for the last cycle
-                      if (predictedFertileStart != null && predictedFertileEnd != null &&
-                        day.isAfter(predictedFertileStart) && day.isBefore(predictedFertileEnd)) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: fertileColor,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.all(3),
-                          child: Text(
-                          day.day.toString(),
-                          style: TextStyle(color: Colors.white),
-                          ),
-                        );
-                      }
-
-                      return markers.isEmpty ? null : Stack(children: markers);
-                    },
+// Check for cycle start dates and mark them
+if (hasData && snapshot.data!.startDates.contains(DateFormat('yyyy-MM-dd').format(day))) {
+  return Container(
+    decoration: BoxDecoration(
+      color: cycleColor,
+      shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(5),
+      child: Text(
+      day.day.toString(),
+      style: TextStyle(color: Colors.white),
+    ),
+  );
+}
 ```
