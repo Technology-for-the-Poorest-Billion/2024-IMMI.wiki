@@ -542,7 +542,7 @@ class DiaryDataUtils {
 }
 ```
 
-## Technical Things to Note
+## Technical Tips to Note
 
 - **Constant URL for Local Data Storage**: We encountered an issue where data storage was not persistent during debugging. We resolved this by manually locking the debugging URL. Here is an example of how to do it: run this line of code in the Flutter application folder instead of debugging using the IDE, with the URL fixed at port 64900: 
 
