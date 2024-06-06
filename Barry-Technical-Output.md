@@ -273,7 +273,7 @@ void refreshData() {
 
 ### Dark Mode
 
-A Dark mode toggle is added to the setting page. 
+A Dark mode toggle is added to the SettingPage. 
 
 <img width="194" alt="Figure_3" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/889d45ae-de29-47e3-ad5d-a9f6a4edf6b2">
 
@@ -298,11 +298,17 @@ var isDarkMode = Theme.of(context).brightness == Brightness.dark;
 var textColor = isDarkMode ? Colors.white : Colors.black;
 ```
 
-The colors for light/dark mode can be selected by the application developer.
+The colours for light/dark mode can be selected by the application developer.
 
 ## Backend Development
 
+The major part of the backend development of the project is to enable local data storage that can only be accessed within our application, ensuring data privacy.
+
 ### Local Data Storage
+
+After conducting online research, I discovered a database format called IndexedDB, which is stored in the local web browser. IndexedDB data is stored corresponding to the URL of the web application and cannot be accessed by other applications. Additionally, the data is persistent across sessions, allowing users to access their previous data. 
+
+With this understanding, I collaborated with GPT to build the local data storage portals using a Flutter package called Hive. For our web application, we created two database boxes to store the cycle data and diary data respectively.
 
 #### Cycle Data Storage
 
