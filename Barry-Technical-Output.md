@@ -310,7 +310,164 @@ After conducting online research, I discovered a database format called IndexedD
 
 With this understanding, I collaborated with GPT to build the local data storage portals using a Flutter package called Hive. For our web application, we created two database boxes to store the cycle data and diary data respectively.
 
+To access the database, an initialization is needed in `main.dart`:
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox<String>('cycleData');
+  await Hive.openBox<String>('diaryBox');
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(ThemeData.light()),
+      child: PeriodTrackerApp(),
+    ),
+  );
+}
+```
+
 #### Cycle Data Storage
+
+The IndexedDB data is stored in a key-value format. In collaboration with Zi Cai, who developed the prediction and other relevant algorithms, the cycle data is stored in the following format: The key is the date when the data is entered, usually today. The value is in the format of 'cycle length' + 'space' + 'cycle start date'. For example, if the user inputs the current day of the cycle with 5 days on the 6th of June as the first entry, the data is stored as shown below:
+[insert the figure]
+
+A class called `CycleData` is created to handle the data:
+
+```dart
+class CycleData {
+  List<int> cycleLengths;
+  List<String> startDates;
+  List<String> entryDates;
+  CycleData(this.cycleLengths, this.startDates, this.entryDates);
+}
+```
+
+Additionally, a separate file named utils.dart is created to add a class of utilities that can be used to manipulate the database, such as reading the database, adding data, deleting entries, etc. The code is shown below with comments explaining the use of each function:
+```dart
+// Utility class for managing cycle data using the Hive database.
+class CycleDataUtils {
+  // Private getter to access the Hive box where cycle data is stored.
+  static Box<String> get _box => Hive.box<String>('cycleData');
+
+  // Save cycle data to the Hive database.
+  static Future<void> writeCycleData(String key, String value) async {
+    await _box.put(key, value);
+  }
+
+  // Retrieve cycle data from the Hive database.
+  static String? readCycleData(String key) {
+    return _box.get(key);
+  }
+
+  // Convert a DateTime to a formatted string (YYYY-MM-DD).
+  static String dateToString(DateTime date) {
+    String year = date.year.toString().padLeft(2, '0');
+    String month = date.month.toString().padLeft(2, '0');
+    String day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  // Convert a formatted string back to a DateTime object.
+  static DateTime stringToDate(String date) {
+    return DateTime.parse(date);
+  }
+
+  // Generate a string entry for a cycle record.
+  static String generateEntry(int cycleLength, DateTime cycleStartDate, DateTime entryDate) {
+    return '${cycleLength.toString()} ${dateToString(cycleStartDate)} ${dateToString(entryDate)}';
+  }
+
+  // Split a stored entry back into its component parts.
+  static List<dynamic> separateEntry(String entry) {
+    List<String> separated = entry.split(' ');
+    int cycleLength = int.parse(separated[0]);
+    String cycleStartDate = separated[1];
+    String entryDate = separated[2];
+    return [cycleLength, cycleStartDate, entryDate];
+  }
+
+  // Delete the most recent entry in the database.
+  static Future<void> deleteLastEntry() async {
+    if (_box.isNotEmpty) {
+      var lastKey = _box.keys.last;
+      await _box.delete(lastKey);
+    }
+  }
+
+  // Clear all entries from the database.
+  static Future<void> deleteAllEntry() async {
+    await _box.clear();
+  }
+
+  // Read all cycle data from the database and return it as a map.
+  static Future<Map<String, String>> readAllCycleData() async {
+    Map<String, String> allData = {};
+    var boxMap = await _box.toMap();
+    boxMap.forEach((key, value) {
+      allData[key.toString()] = value.toString();
+    });
+    return allData;
+  }
+
+  // Retrieve all cycle data and convert it into a list of structured data.
+  static Future<List<TableCycleData>> getAllCycleData() async {
+    Map<String, String> allData = await readAllCycleData();
+    List<TableCycleData> pastData = [];
+
+    for(String key in allData.keys) {
+      String cycleLength = allData[key]!.split(' ')[0];
+      String cycleStartDate = allData[key]!.split(' ')[1];
+      pastData.add(TableCycleData(
+        entryDate: key,
+        cycleStartDate: cycleStartDate,
+        cycleLength: cycleLength
+      ));
+    }
+    return pastData;
+  }
+
+  // Load data from the database and construct a CycleData instance.
+  static Future<CycleData> loadData() async {
+    Map<String, String> allData = await readAllCycleData();
+    List<int> pastCycleLengths = [];
+    List<String> pastCycleStartDates = [];
+    List<String> pastEntryDates = [];
+
+    for (var entry in allData.entries) {
+      String entryKey = entry.key;
+      String? pastDataString = entry.value;
+      List<String> parts = pastDataString.split(' ');
+      if (parts.length >= 2) {
+        pastCycleLengths.add(int.parse(parts[0]));
+        pastCycleStartDates.add(parts[1]);
+        pastEntryDates.add(entryKey);
+      }
+    }
+
+    return CycleData(pastCycleLengths, pastCycleStartDates, pastEntryDates);
+  }
+
+  // Update cycle data with new entry calculations.
+  static Future<void> updateCycleData(DateTime cycleStartDate, List<String> pastCycleStartDates, List<String> pastEntryDates) async {
+    if (pastCycleStartDates.isNotEmpty && pastEntryDates.isNotEmpty) {
+      try {
+        DateTime lastStartDate = stringToDate(pastCycleStartDates.last);
+        int daysDifference = cycleStartDate.difference(lastStartDate).inDays;
+        String lastEntry = '$daysDifference ${pastCycleStartDates.last}';
+        String lastKey = pastEntryDates.last;
+
+        deleteLastEntry();
+        writeCycleData(lastKey, lastEntry);
+      } catch (e) {
+        print('Error updating cycle data: $e');
+        throw Exception('Failed to update cycle data: $e');
+      }
+    } else {
+      print("No data to update");
+    }
+  }
+}
+```
 
 #### Diary Data Storage
 
