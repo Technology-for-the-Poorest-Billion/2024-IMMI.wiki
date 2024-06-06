@@ -238,8 +238,6 @@ Details on Steps 2 and 4:
 
 Step 2: If there is a repeating error, the last repeated entry will be removed from the database.
 
-<br />
-
 Step 4: Updating the previous cycle length based on the current entry is necessary as the initial predictions may be inaccurate. The updated last cycle length is the difference between the new cycle start date and the previous cycle start date. Here is the code for the updateCycleData function in utils.dart:
 ```dart
 // Update cycle data with new entry calculations.
