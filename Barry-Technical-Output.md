@@ -542,18 +542,6 @@ class DiaryDataUtils {
 }
 ```
 
-## GPT Prompting
-
-GPT-4 assisted in building the framework and the local data storage. There are three interesting points to note:
-
-1. **Chain of Thought Prompting**: This approach makes it easier to understand and improve the performance.
-2. **Specified Output Format**: Specifying the output format reduces the use of tokens and ensures the code generated is within the limit.
-3. **Developer Knowledge**: The developer needs to have knowledge of the coding language, as some errors need to be identified and corrected by the developer.
-
-An example of the prompt and output is as below:
-
-<img width="931" alt="Figure_6" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/0fb1af6a-a502-47ff-9f5b-3ac35df2cc18">
-
 ## Technical Things to Note
 
 - **Constant URL for Local Data Storage**: We encountered an issue where data storage was not persistent during debugging. We resolved this by manually locking the debugging URL. Here is an example of how to do it: run this line of code in the Flutter application folder instead of debugging using the IDE, with the URL fixed at port 64900: 
@@ -563,3 +551,15 @@ $ flutter run -d chrome --web-port=64900
 ```
 
 - **Immediate Data Access**: To access the data immediately after overwriting, async and await need to be implemented. Otherwise, the change in the database cannot be fetched in time.
+
+## GPT Prompting
+
+GPT-4 assisted in building the framework and the local data storage. There are three interesting points to note:
+
+1. **Chain of Thought Prompting**: Include 'think step by step' in the prompt. This approach makes it easier to understand and improve the performance.
+2. **Specified Output Format**: Specifying the output format reduces the use of tokens and ensures the code generated is within the limit.
+3. **Developer Knowledge**: The developer needs to have knowledge of the coding language, as some errors need to be identified and corrected by the developer. The GPT might not see the mistake it made even after a number of trials.
+
+An example of the prompt and output is as below:
+
+<img width="931" alt="Figure_6" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/0fb1af6a-a502-47ff-9f5b-3ac35df2cc18">
