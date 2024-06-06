@@ -329,7 +329,8 @@ void main() async {
 #### Cycle Data Storage
 
 The IndexedDB data is stored in a key-value format. In collaboration with Zi Cai, who developed the prediction and other relevant algorithms, the cycle data is stored in the following format: The key is the date when the data is entered, usually today. The value is in the format of 'cycle length' + 'space' + 'cycle start date'. For example, if the user inputs the current day of the cycle with 5 days on the 6th of June as the first entry, the data is stored as shown below:
-[insert the figure]
+
+<img width="1798" alt="Figure_4" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/1b3a60c2-e5a4-4e47-b8ea-1e09b7099cb8">
 
 A class called `CycleData` is created to handle the data:
 
@@ -470,6 +471,76 @@ class CycleDataUtils {
 ```
 
 #### Diary Data Storage
+
+Similarly, the diary is also stored in a key-value format. The key is the entry date and the value is in the format 'title' + '////' + 'content'. An example is shown below:
+
+<img width="1798" alt="Figure_5" src="https://github.com/Technology-for-the-Poorest-Billion/2024-IMMI/assets/133856676/fb6cc1b8-56bc-4f71-8848-fec8ddcbe405">
+
+A `DiaryDataUtils` class is created to handle diary data. Zi Cai and I both worked on this class. Here is the code:
+```dart
+class DiaryDataUtils {
+  // Access the diary data stored in a separate Hive box.
+  static Box<String> get _box => Hive.box<String>('diaryBox');
+
+  // Save a diary entry to the Hive database.
+  static Future<void> writeData(String key, String value) async {
+    try {
+      await _box.put(key, value);
+      print('Data saved');
+    } catch (e) {
+      print('Error saving data: $e');
+    }
+  }
+
+  // Retrieve a diary entry from the Hive database.
+  static String? readData(String key) {
+    try {
+      var data = _box.get(key);
+      print('Read data: $data');
+      return data;
+    } catch (e) {
+      print('Error reading data: $e');
+      return null;
+    }
+  }
+
+  // Get all diary entries as a map.
+  static Map<String, String> getAllEntries() {
+    return Map.fromEntries(
+      _box.keys.cast<String>().map((key) => MapEntry(key, _box.get(key) ?? "No entry found"))
+    );
+  }
+
+  // Delete a specific diary note.
+  static Future<void> deleteNote(String key) async {
+    if(_box.keys.contains(key)) {
+      await _box.delete(key);
+    }
+  }
+
+  // Retrieve all notes from the database and convert them into structured data.
+  static Future<List<Note>> getAllNotes() async {
+    Map<String, String> allData = {};
+    List<Note> pastData = [];
+
+    var boxMap = await _box.toMap();
+    boxMap.forEach((key, value) {
+      allData[key.toString()] = value.toString();
+    });
+
+    for(String key in allData.keys) {
+      String title = allData[key]!.split('////')[0];
+      String description = allData[key]!.split('////')[1];
+      pastData.add(Note(
+        title: title,
+        description: description,
+        notedate: CycleDataUtils.stringToDate(key)
+      ));
+    }
+    return pastData;
+  }
+}
+```
 
 ## GPT Prompting
 
