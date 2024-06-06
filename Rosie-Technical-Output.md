@@ -183,3 +183,6 @@ This changes the language of each of the texts listed making the website accessi
 ## Resources
 - Step-by-step of how to implement flutter internationalization using json files: https://medium.com/@anilcan/flutter-internationalization-by-using-json-files-f91468d86df0
 - How to add a drop down menu: https://www.dhiwise.com/post/best-practices-for-using-flutter-dropdown-men
+
+# Conclusion
+As a group, we managed to create an educational website that is able to track your menstrual cycle while storing the data privately. To find out more about the website, go to https://technology-for-the-poorest-billion.github.io/2024-IMMI/.
