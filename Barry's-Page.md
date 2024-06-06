@@ -117,3 +117,151 @@ if (hasData && snapshot.data!.startDates.contains(DateFormat('yyyy-MM-dd').forma
   );
 }
 ```
+
+#### Buttons
+
+##### Input
+
+The input block includes a text box with plus and minus signs. Users can input any number of days, with the default being Day 1 (today). The input cycle start date is calculated using the code below:
+```dart
+// Calculate the start date of the cycle
+DateTime startDateOfCycle = DateTime(_today.year, _today.month, _today.day).subtract(Duration(days: _currentDay - 1));
+```
+
+##### Jump to today
+This button allows users to quickly focus on today's date. For instance, if users are viewing previous months, they can use this button to return to the current date.
+
+##### Record
+This is the most important button on the Homepage as it allows users to overwrite data in the database. When the record button is pressed, it runs the recordEntry function to update the database. Here is the code for the record button:
+```dart
+ElevatedButton(
+  onPressed: () async {
+    recordEntry(startDateOfCycle, _today);
+  },
+  style: ButtonStyle(
+    foregroundColor: WidgetStateProperty.all<Color>(textColor)
+  ),
+  child: const Text('Record'),
+),
+```
+
+Here is the code for the recordEntry function:
+```dart
+void recordEntry(DateTime cycleStartDate, DateTime entryDate) async {
+  var predictor = CyclePredictor();
+
+  // Generate key from the entry date (using today's date)
+  String entryKey = CycleDataUtils.dateToString(entryDate);
+
+  // Load data
+  CycleData cycleData = await CycleDataUtils.loadData();
+  List<int> pastCycleLengths = cycleData.cycleLengths;
+  List<String> pastCycleStartDates = cycleData.startDates;
+  List<String> pastEntryDates = cycleData.entryDates;
+
+  // Check for repeated or preceded entries based on loaded data
+  bool repeated = pastEntryDates.contains(CycleDataUtils.dateToString(entryDate));
+  if (repeated) {
+    // Show a dialog to confirm the change of the start date
+    final overrideStartDate = await repetitionDialog(pastCycleStartDates.last, CycleDataUtils.dateToString(cycleStartDate));
+      
+    if (overrideStartDate == null || overrideStartDate.isEmpty) return;
+
+    if (overrideStartDate != pastCycleStartDates.last) {
+      // If the dialog returns a new start date, remove the last entry from each list
+      await CycleDataUtils.deleteLastEntry();
+      pastCycleLengths.removeLast();
+      pastCycleStartDates.removeLast();
+      pastEntryDates.removeLast();
+      // Assign override date as the new cycle start date
+      cycleStartDate = CycleDataUtils.stringToDate(overrideStartDate);
+    } else {
+      // If no new date is chosen or it's the same, just return and do nothing
+      return;
+    }
+  }
+    
+  if(pastCycleStartDates.isNotEmpty) {
+    int precedingCounter = 0;
+    bool invalidDate = false;
+    while(cycleStartDate.difference(CycleDataUtils.stringToDate(pastCycleStartDates.last)).inDays <= 0 || invalidDate == true) {
+      if (precedingCounter >= 3) {
+        return;
+      }
+      final correctedStartDate = await precedingDialog(pastCycleStartDates.last, CycleDataUtils.dateToString(cycleStartDate));
+      if (correctedStartDate == null || correctedStartDate.isEmpty) return;
+
+      invalidDate = DateTime.tryParse(correctedStartDate) == null;
+      if(invalidDate == true){
+        precedingCounter ++;
+        continue;
+      }
+      cycleStartDate = CycleDataUtils.stringToDate(correctedStartDate);
+      precedingCounter ++;
+    }
+  }
+
+  // Update data 
+  CycleDataUtils.updateCycleData(cycleStartDate, pastCycleStartDates, pastEntryDates);
+
+  cycleData = await CycleDataUtils.loadData();
+  pastCycleLengths = cycleData.cycleLengths;
+
+  //predict new cycle length based on past cycle lengths
+  int predLength = predictor.predictLength(pastCycleLengths);
+
+  // Create new entry string
+  String newEntry = '$predLength ${CycleDataUtils.dateToString(cycleStartDate)}';
+
+  // Save the new data to Hive
+  await CycleDataUtils.writeCycleData(entryKey, newEntry);
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Date recorded successfully!'))
+  );
+}
+```
+
+The logic behind this function is straightforward and involves the following steps:
+
+1. Load the data.
+2. Check for a repeating error (explained by Zi Cai zc348).
+3. Check for a preceding error (explained by Zi Cai zc348).
+4. Update the database.
+5. Load the data again.
+6. Write new data into the database. The data format will be explained in later sections.
+
+Details on Steps 2 and 4:
+
+Step 2: If there is a repeating error, the last repeated entry will be removed from the database.
+Step 4: Updating the previous cycle length based on the current entry is necessary as the initial predictions may be inaccurate. The updated last cycle length is the difference between the new cycle start date and the previous cycle start date. Here is the code for the updateCycleData function in utils.dart:
+```dart
+// Update cycle data with new entry calculations.
+static Future<void> updateCycleData(DateTime cycleStartDate, List<String> pastCycleStartDates, List<String> pastEntryDates) async {
+  if (pastCycleStartDates.isNotEmpty && pastEntryDates.isNotEmpty) {
+    try {
+      DateTime lastStartDate = stringToDate(pastCycleStartDates.last);
+      int daysDifference = cycleStartDate.difference(lastStartDate).inDays;
+      String lastEntry = '$daysDifference ${pastCycleStartDates.last}';
+      String lastKey = pastEntryDates.last;
+
+      deleteLastEntry();  // Await deletion of the last entry.
+      writeCycleData(lastKey, lastEntry);
+    } catch (e) {
+      print('Error updating cycle data: $e');
+      throw Exception('Failed to update cycle data: $e');
+    }
+  } else {
+    print("No data to update");
+  }
+}
+```
+
+##### Refresh
+This button is used to fetch changes in the database by simply reloading the data:
+```dart
+void refreshData() {
+  setState(() {
+    _cycleDataFuture = CycleDataUtils.loadData();
+  });
+}
+```
